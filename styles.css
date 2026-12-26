@@ -235,9 +235,46 @@ button {
 }
 
 .header-actions {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 0.6rem;
+}
+
+.song-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: var(--bg-paper-light);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  transition: transform 0.2s ease, background 0.25s ease;
+}
+
+.song-pill:hover {
+  transform: translateY(-1px);
+  background: #FFF9EE;
+}
+
+.song-pill[aria-pressed="true"] {
+  background: var(--mehandi);
+  color: #FFFDF8;
+  border-color: var(--mehandi);
+}
+
+.vinyl-mini {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gold-light) 0 28%, #2B2118 32% 100%);
+  display: inline-block;
+}
+
+.song-pill[aria-pressed="true"] .vinyl-mini {
+  animation: spinVinyl 2.8s linear infinite;
 }
 
 .mobile-menu-btn {
@@ -766,7 +803,7 @@ section {
 }
 
 .countdown-sub {
-  margin: 1rem 0 0;
+  margin: 1rem 0 2rem;
   font-size: 0.76rem;
   color: var(--mehandi);
 }
@@ -776,6 +813,123 @@ section {
   color: var(--gold);
   font-weight: 700;
   text-transform: uppercase;
+}
+
+/* Retro Wedding Song Player Bar */
+.song-player-bar {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  background: #EFE4D0;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+  flex-wrap: wrap;
+}
+
+.song-disc {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #FFFDF8 0 11%, var(--sindoor) 12% 33%, #251C15 35% 100%);
+  border: 2px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(45, 32, 18, 0.2);
+}
+
+.song-disc.spinning {
+  animation: spinVinyl 3.2s linear infinite;
+}
+
+.disc-center {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: #FFFDF8;
+  background: var(--sindoor);
+  padding: 2px 4px;
+  border-radius: 50%;
+}
+
+.song-details {
+  flex: 1;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+}
+
+.song-status-line {
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+}
+
+.song-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.45rem;
+}
+
+.song-progress-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(68, 50, 34, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.song-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--sindoor);
+  border-radius: 999px;
+  transition: width 0.15s linear;
+}
+
+.song-time {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.song-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.song-mode-switch {
+  display: inline-flex;
+  background: var(--bg-paper-light);
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  padding: 2px;
+}
+
+.song-mode-btn {
+  border: none;
+  background: transparent;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-secondary);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.song-mode-btn.active {
+  background: var(--ink-primary);
+  color: #FFFDF8;
 }
 
 /* =========================================================================
@@ -1644,6 +1798,11 @@ section {
   50% { transform: rotate(1.8deg) translateY(3px); }
 }
 
+@keyframes spinVinyl {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 @keyframes pulseLine {
   0%, 100% { opacity: 0.35; transform: scaleY(0.9); }
   50% { opacity: 1; transform: scaleY(1.1); }
@@ -1681,7 +1840,7 @@ section {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-enter, .reveal-on-scroll, .corner-ornament, .scroll-line {
+  .animate-enter, .reveal-on-scroll, .corner-ornament, .scroll-line, .vinyl-mini, .song-disc {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
@@ -1742,6 +1901,12 @@ section {
 @media (max-width: 640px) {
   :root {
     --header-h: 60px;
+  }
+  .song-controls {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
   }
   .monogram-date {
     display: none;
@@ -1835,7 +2000,7 @@ section {
 /* Print Stylesheet so Family Can Print a Crisp Retro Patrika */
 @media print {
   .site-header, #petals-canvas, .paper-grain, .vintage-vignette,
-  .mobile-bottom-dock, .hero-cta-group, .day-tabs,
+  .mobile-bottom-dock, .hero-cta-group, .song-player-bar, .day-tabs,
   .venue-actions, .rsvp-form-card, .wall-footer, .scroll-cue {
     display: none !important;
   }

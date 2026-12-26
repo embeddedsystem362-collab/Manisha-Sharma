@@ -236,7 +236,121 @@
   });
 
   /* -----------------------------------------------------------------------
-     7. ARCHIVAL PORTRAIT LIGHTBOX
+     7. WEDDING SONG PLAYER (KUDMAYI — HIGHLIGHT & FULL SONG)
+  ----------------------------------------------------------------------- */
+  const weddingAudio = document.getElementById('wedding-audio');
+  const songToggleBtn = document.getElementById('song-toggle');
+  const songPlayBtn = document.getElementById('song-play-btn');
+  const songDisc = document.getElementById('song-disc');
+  const songStatusText = document.getElementById('song-status-text');
+  const songProgressTrack = document.getElementById('song-progress-track');
+  const songProgressFill = document.getElementById('song-progress-fill');
+  const songTimeDisplay = document.getElementById('song-time-display');
+  const songModeBtns = document.querySelectorAll('.song-mode-btn');
+
+  let activeModeLabel = 'Best Part';
+
+  function formatSec(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function syncSongUi() {
+    if (!weddingAudio) return;
+    const isPlaying = !weddingAudio.paused && !weddingAudio.ended;
+
+    if (songToggleBtn) {
+      songToggleBtn.setAttribute('aria-pressed', String(isPlaying));
+      const lbl = songToggleBtn.querySelector('.song-pill-label');
+      if (lbl) lbl.textContent = isPlaying ? 'Playing' : 'Play Song';
+    }
+    if (songPlayBtn) {
+      songPlayBtn.textContent = isPlaying ? 'Pause Song' : 'Play Song';
+    }
+    if (songDisc) {
+      songDisc.classList.toggle('spinning', isPlaying);
+    }
+    if (songStatusText) {
+      songStatusText.textContent = isPlaying
+        ? `Now playing (${activeModeLabel}) · “Salma sitaaron waali...”`
+        : '“Teri kudmayi ke din aa gaye...” · Press play';
+    }
+  }
+
+  async function toggleWeddingSong() {
+    if (!weddingAudio) return;
+    if (weddingAudio.paused) {
+      try {
+        await weddingAudio.play();
+      } catch (_) {
+        showToast('Tap Play Song to start the wedding track.');
+      }
+    } else {
+      weddingAudio.pause();
+    }
+    syncSongUi();
+  }
+
+  if (songToggleBtn) songToggleBtn.addEventListener('click', toggleWeddingSong);
+  if (songPlayBtn) songPlayBtn.addEventListener('click', toggleWeddingSong);
+
+  if (weddingAudio) {
+    weddingAudio.addEventListener('play', syncSongUi);
+    weddingAudio.addEventListener('pause', syncSongUi);
+    weddingAudio.addEventListener('timeupdate', () => {
+      const dur = weddingAudio.duration || 0;
+      const cur = weddingAudio.currentTime || 0;
+      const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+      if (songProgressFill) songProgressFill.style.width = `${pct}%`;
+      if (songProgressTrack) songProgressTrack.setAttribute('aria-valuenow', String(Math.round(pct)));
+      if (songTimeDisplay) songTimeDisplay.textContent = `${formatSec(cur)} / ${formatSec(dur || 66)}`;
+    });
+    weddingAudio.addEventListener('loadedmetadata', () => {
+      if (songTimeDisplay) {
+        songTimeDisplay.textContent = `0:00 / ${formatSec(weddingAudio.duration || 66)}`;
+      }
+    });
+  }
+
+  if (songProgressTrack && weddingAudio) {
+    songProgressTrack.addEventListener('click', (e) => {
+      const rect = songProgressTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      if (Number.isFinite(weddingAudio.duration)) {
+        weddingAudio.currentTime = ratio * weddingAudio.duration;
+      }
+    });
+  }
+
+  songModeBtns.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!weddingAudio) return;
+      const nextSrc = btn.getAttribute('data-song-src');
+      const nextLabel = btn.getAttribute('data-song-label') || 'Best Part';
+      const wasPlaying = !weddingAudio.paused;
+
+      songModeBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeModeLabel = nextLabel;
+
+      if (nextSrc && weddingAudio.getAttribute('src') !== nextSrc) {
+        weddingAudio.setAttribute('src', nextSrc);
+        weddingAudio.load();
+        if (songProgressFill) songProgressFill.style.width = '0%';
+        if (wasPlaying) {
+          try {
+            await weddingAudio.play();
+          } catch (_) {}
+        }
+      }
+      syncSongUi();
+    });
+  });
+
+  /* -----------------------------------------------------------------------
+     8. ARCHIVAL PORTRAIT LIGHTBOX
   ----------------------------------------------------------------------- */
   const lightboxModal = document.getElementById('lightbox-modal');
   const lightboxImg = document.getElementById('lightbox-img');

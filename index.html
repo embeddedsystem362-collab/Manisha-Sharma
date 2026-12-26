@@ -39,6 +39,11 @@
       </nav>
 
       <div class="header-actions">
+        <button id="song-toggle" class="song-pill" type="button" aria-pressed="false" title="Play Wedding Song">
+          <span class="vinyl-mini" aria-hidden="true"></span>
+          <span class="song-pill-label">Play Song</span>
+        </button>
+
         <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open Menu">
           <span></span>
           <span></span>
@@ -211,6 +216,36 @@
               </div>
             </div>
             <p id="countdown-status" class="countdown-sub typewriter">Until Day 1 · Haldi Kalash &amp; Matkod · 16/01/2027</p>
+
+            <!-- Retro Wedding Song Player (User's Uploaded Song: Kudmayi) -->
+            <div class="song-player-bar">
+              <div class="song-disc" id="song-disc" aria-hidden="true">
+                <div class="disc-center">M&amp;A</div>
+              </div>
+
+              <div class="song-details">
+                <span class="typewriter small-tag">WEDDING SOUNDTRACK</span>
+                <strong>Kudmayi · Salma Sitaaron Waali</strong>
+                <span class="song-status-line" id="song-status-text">“Teri kudmayi ke din aa gaye...” · Press play</span>
+
+                <div class="song-progress-row">
+                  <div class="song-progress-track" id="song-progress-track" role="slider" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                    <div class="song-progress-fill" id="song-progress-fill"></div>
+                  </div>
+                  <span class="song-time typewriter" id="song-time-display">0:00 / 1:06</span>
+                </div>
+              </div>
+
+              <div class="song-controls">
+                <button id="song-play-btn" class="btn btn-small btn-primary" type="button">Play Song</button>
+                <div class="song-mode-switch" role="group" aria-label="Select song version">
+                  <button type="button" class="song-mode-btn active" data-song-src="assets/wedding-song-highlight.mp3" data-song-label="Best Part">Best Part</button>
+                  <button type="button" class="song-mode-btn" data-song-src="assets/wedding-song-full.mp3" data-song-label="Full Song">Full Song</button>
+                </div>
+              </div>
+
+              <audio id="wedding-audio" src="assets/wedding-song-highlight.mp3" preload="metadata" loop></audio>
+            </div>
           </div>
         </div>
       </div>
